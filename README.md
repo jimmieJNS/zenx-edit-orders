@@ -1,0 +1,31 @@
+# zenX Edit Orders v1.0.0
+
+Tap-first order editor for Zen Cart 2.2.2 / 2.2.3. Encapsulated plugin, no core edits.
+
+## What it does
+- **Find an order fast** — search by order number, customer name, email, phone or company; recent orders listed as big tap rows.
+- **Edit lines tap-first** — big − / + quantity buttons, editable name/model/price/tax %, remove line, attributes shown per line (POSM variant stock shown when tracked).
+- **Add products** — scan a barcode or type model/name; results appear as you type, tap to add. Products with attributes get a picker; attribute price adjustments are included in the line price.
+- **Custom / labor lines** — name, optional model, price, tax %.
+- **Live recalculation** — subtotal, discount, shipping, preserved fee rows (e.g. card surcharge), tax auto-calculated from line tax rates with manual override, grand total, and a banner showing additional amount due or amount owed back versus the original total.
+- **Customer / delivery / billing / payment / shipping / status** editable in a tap-to-open panel.
+- **Stock adjustment (optional, per save)** — quantity changes, added and removed lines move `products_quantity`/`products_ordered`; POSM variant stock is adjusted and the parent resynced when the line's variant is tracked.
+- **Refund / store credit / payment received** — record card/cash/check refunds (run the actual refund on your terminal/gateway first), issue store credit into zenX Store Credit, or record an additional payment against balance due.
+- **Updated invoice** — email it to the customer and/or print it, straight from the editor.
+- **Audit trail** — every save and money movement writes a before/after snapshot to `zenx_edit_orders_audit` plus a plain-language entry in the order's status history. Balance due is adjusted by the edit difference.
+
+## Install
+Admin → Modules → Plugin Manager → Install **zenX Edit Orders**, then enable it.
+The editor appears at **Customers → zenX Edit Orders**. Settings live in the editor's
+Settings tab (also Configuration → zenX Edit Orders): enabled, adjust stock by default,
+require edit reason, pre-tick email-on-save, allow store credit.
+
+## Notes
+- Editing writes to the standard Zen Cart order tables, so POS, Returns, Quote,
+  Labels and reports all see the edited order.
+- Card refunds are recorded, not processed — refund on the terminal/gateway first,
+  then record amount + last 4 here.
+- Store credit issuing requires zenX Store Credit tables; without them the action
+  reports that clearly and changes nothing.
+- Uninstall removes the menu page and settings; the audit table is retained.
+  To purge it manually: `DROP TABLE zenx_edit_orders_audit;`
