@@ -1,0 +1,22 @@
+# zenX Edit Orders — Instructions
+
+1. Go to **Customers → zenX Edit Orders**.
+2. Search the order number, customer name, email or phone, and tap the order.
+3. Change quantities with the big **− / +** buttons, edit a price or tax % in its
+   box, or tap **Remove** to drop a line.
+4. To add an item, scan its barcode or type the model/name in **Add product** and
+   tap the result. If it has options (color, size…), pick them and tap **Add to order**.
+   For labor or anything not in the catalog, use **Custom / labor line**.
+5. Adjust **Discount**, **Shipping** or fee rows if needed. Tax recalculates from
+   the lines; type over it only if you need a manual tax amount. The banner at the
+   top tells you if the customer owes more or is owed money back.
+6. Tap **Customer / delivery / billing / payment** to fix addresses, payment or
+   shipping method, or change the order status.
+7. Add a **reason** (recommended), leave **Adjust stock** ticked unless the goods
+   already left and you don't want inventory moved, tick **Email updated invoice**
+   if the customer should get the new invoice, then tap **Save edited order**.
+8. If money is owed back, use **Refund / store credit / payment received**:
+   refund on your card terminal first, then record it here — or issue store credit
+   in one tap. If the customer owes more, record their payment when it arrives.
+9. **Print invoice** and **Email updated invoice now** are always available.
+   Every change is listed in the **Edit audit trail** at the bottom.
