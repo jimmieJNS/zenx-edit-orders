@@ -1,8 +1,9 @@
-# zenX Edit Orders v1.0.0
+# zenX Edit Orders v1.0.3
 
 Tap-first order editor for Zen Cart 2.2.2 / 2.2.3. Encapsulated plugin, no core edits.
 
 ## What it does
+- **Edit button on the order screen** — open any order in Customers → Orders and tap **Edit Order** (top of the page, and again beside Invoice / Packing Slip at the bottom) to jump straight into the editor for that order.
 - **Find an order fast** — search by order number, customer name, email, phone or company; recent orders listed as big tap rows.
 - **Edit lines tap-first** — big − / + quantity buttons, editable name/model/price/tax %, remove line, attributes shown per line (POSM variant stock shown when tracked).
 - **Add products** — scan a barcode or type model/name; results appear as you type, tap to add. Products with attributes get a picker; attribute price adjustments are included in the line price.
@@ -16,7 +17,7 @@ Tap-first order editor for Zen Cart 2.2.2 / 2.2.3. Encapsulated plugin, no core 
 
 ## Install
 Admin → Modules → Plugin Manager → Install **zenX Edit Orders**, then enable it.
-The editor appears at **Customers → zenX Edit Orders**. Settings live in the editor's
+The editor appears at **Customers → zenX Edit Orders**, and an **Edit Order** button is added to the admin order screen. Settings live in the editor's
 Settings tab (also Configuration → zenX Edit Orders): enabled, adjust stock by default,
 require edit reason, pre-tick email-on-save, allow store credit.
 

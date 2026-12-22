@@ -159,12 +159,34 @@ $data = $ordersId > 0 ? ZenxEditOrdersManager::getOrder($ordersId) : null;
 .zeo .due{background:#fef3c7}.zeo .back{background:#dcfce7}.zeo .same{background:#e5e7eb}
 .zeo .results button{display:block;width:100%;text-align:left;padding:13px;margin:6px 0;border:1px solid #999;border-radius:10px;background:#f8fafc;cursor:pointer;font-size:16px}
 .zeo .attr{color:#444;font-size:14px}.zeo .small{font-size:13px;color:#555}
+.zeo .zeo-help{font-size:14px;color:#555;margin:4px 0 10px;line-height:1.45}
+.zeo .zeo-badge{display:inline-block;padding:3px 10px;border-radius:999px;background:#e0e7ff;color:#1e3a8a;font-size:13px;font-weight:700;vertical-align:middle;margin-left:6px}
+.zeo .zeo-badge.warn{background:#fef3c7;color:#92400e}
+.zeo .zeo-sticky{position:sticky;bottom:0;z-index:20;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid #ccc;border-radius:12px;padding:12px;margin:12px 0;box-shadow:0 -4px 16px rgba(0,0,0,.12)}
+.zeo .zeo-sticky .big{flex:1;min-width:220px}
+.zeo .zeo-dirty{font-weight:800;color:#b45309}
+[data-bs-theme="dark"] .zeo,body.dark .zeo{color:#e5e7eb}
+[data-bs-theme="dark"] .zeo .card,body.dark .zeo .card,[data-bs-theme="dark"] .zeo .orderrow,body.dark .zeo .orderrow,[data-bs-theme="dark"] .zeo .zeo-sticky,body.dark .zeo .zeo-sticky{background:#1f2937;color:#f3f4f6;border-color:#4b5563}
+[data-bs-theme="dark"] .zeo .line,body.dark .zeo .line{border-color:#4b5563}
+[data-bs-theme="dark"] .zeo input,body.dark .zeo input,[data-bs-theme="dark"] .zeo select,body.dark .zeo select,[data-bs-theme="dark"] .zeo textarea,body.dark .zeo textarea{background:#111827;color:#f9fafb;border-color:#6b7280}
+[data-bs-theme="dark"] .zeo .small,body.dark .zeo .small,[data-bs-theme="dark"] .zeo .zeo-help,body.dark .zeo .zeo-help,[data-bs-theme="dark"] .zeo .attr,body.dark .zeo .attr{color:#cbd5e1}
+[data-bs-theme="dark"] .zeo .gray,body.dark .zeo .gray{background:#374151;color:#f9fafb}
+[data-bs-theme="dark"] .zeo .results button,body.dark .zeo .results button{background:#111827;color:#f9fafb;border-color:#6b7280}
+[data-bs-theme="dark"] .zeo .qty button,body.dark .zeo .qty button{background:#374151;color:#f9fafb;border-color:#6b7280}
+[data-bs-theme="dark"] .zeo .due,body.dark .zeo .due{background:#78350f;color:#fef3c7}
+[data-bs-theme="dark"] .zeo .back,body.dark .zeo .back{background:#14532d;color:#dcfce7}
+[data-bs-theme="dark"] .zeo .same,body.dark .zeo .same{background:#374151;color:#f3f4f6}
+[data-bs-theme="dark"] .zeo .zeo-badge,body.dark .zeo .zeo-badge{background:#1e3a8a;color:#dbeafe}
+[data-bs-theme="dark"] .zeo .zeo-badge.warn,body.dark .zeo .zeo-badge.warn{background:#78350f;color:#fef3c7}
+[data-bs-theme="dark"] .zeo .zeo-dirty,body.dark .zeo .zeo-dirty{color:#fbbf24}
+[data-bs-theme="dark"] .zeo .totals div,body.dark .zeo .totals div{border-bottom-color:#374151}
 </style>
 </head>
 <body>
 <?php require DIR_WS_INCLUDES . 'header.php'; ?>
 <div class="zeo">
 <h1>zenX Edit Orders</h1>
+<p class="zeo-help">Fix an order after it was placed: change quantities or prices, add or remove items, then save. The banner shows whether the customer owes more or is owed money back. Nothing changes until you tap Save.</p>
 <div class="tabs">
   <a class="tab <?= $action !== 'settings' ? 'on' : '' ?>" href="<?= zeo_url(zen_href_link(FILENAME_ZENX_EDIT_ORDERS)) ?>">Orders</a>
   <a class="tab <?= $action === 'settings' ? 'on' : '' ?>" href="<?= zeo_url(zen_href_link(FILENAME_ZENX_EDIT_ORDERS, 'action=settings')) ?>">Settings</a>
@@ -173,7 +195,7 @@ $data = $ordersId > 0 ? ZenxEditOrdersManager::getOrder($ordersId) : null;
 <?php if (!$enabled): ?><div class="banner due">zenX Edit Orders is turned off in Settings.</div><?php endif; ?>
 
 <?php if ($action === 'settings'): ?>
-  <form method="post" action="<?= zeo_url(zen_href_link(FILENAME_ZENX_EDIT_ORDERS, 'action=settings')) ?>">
+  <form method="post" id="zeo-settings-form" action="<?= zeo_url(zen_href_link(FILENAME_ZENX_EDIT_ORDERS, 'action=settings')) ?>">
     <input type="hidden" name="securityToken" value="<?= zeo_e($_SESSION['securityToken'] ?? '') ?>">
     <?php
     $settingRows = [
@@ -183,16 +205,31 @@ $data = $ordersId > 0 ? ZenxEditOrdersManager::getOrder($ordersId) : null;
         'ZENX_EDIT_ORDERS_EMAIL_ON_SAVE' => 'Pre-tick "email updated invoice" on save',
         'ZENX_EDIT_ORDERS_ALLOW_STORE_CREDIT' => 'Allow issuing store credit',
     ];
+    $settingHelp = [
+        'ZENX_EDIT_ORDERS_ENABLED' => 'Turn the whole editor off without uninstalling it.',
+        'ZENX_EDIT_ORDERS_ADJUST_STOCK' => 'Pre-ticks "Adjust stock" on every edit. You can still untick it per save.',
+        'ZENX_EDIT_ORDERS_REQUIRE_REASON' => 'Makes the reason box required, so every change says why in the audit trail.',
+        'ZENX_EDIT_ORDERS_EMAIL_ON_SAVE' => 'Pre-ticks sending the customer an updated invoice after each save.',
+        'ZENX_EDIT_ORDERS_ALLOW_STORE_CREDIT' => 'Lets money owed back be issued as store credit instead of a refund.',
+    ];
     foreach ($settingRows as $key => $label):
         $val = ZenxEditOrdersManager::setting($key, 'false'); ?>
       <div class="card"><label><?= zeo_e($label) ?></label>
+        <p class="zeo-help"><?= zeo_e($settingHelp[$key] ?? '') ?></p>
         <select name="<?= zeo_e($key) ?>">
           <option value="true" <?= $val === 'true' ? 'selected' : '' ?>>On</option>
           <option value="false" <?= $val !== 'true' ? 'selected' : '' ?>>Off</option>
         </select></div>
     <?php endforeach; ?>
-    <button class="big green" type="submit">Save settings</button>
+    <div class="zeo-sticky"><span class="zeo-dirty" id="zeo-settings-dirty" hidden>Unsaved changes</span>
+    <button class="big green" type="submit">Save settings</button></div>
   </form>
+  <script>
+  (function(){var f=document.getElementById('zeo-settings-form'),d=false,go=false;
+  f.addEventListener('change',function(){d=true;document.getElementById('zeo-settings-dirty').hidden=false;});
+  f.addEventListener('submit',function(){go=true;});
+  window.addEventListener('beforeunload',function(e){if(d&&!go){e.preventDefault();e.returnValue='';}});})();
+  </script>
 
 <?php elseif (!$data): ?>
   <form method="get" action="<?= zeo_url(zen_href_link(FILENAME_ZENX_EDIT_ORDERS)) ?>">
@@ -203,14 +240,17 @@ $data = $ordersId > 0 ? ZenxEditOrdersManager::getOrder($ordersId) : null;
       <button class="big blue" type="submit">Search</button>
     </div>
   </form>
-  <?php foreach (ZenxEditOrdersManager::searchOrders((string)($_GET['q'] ?? '')) as $row): ?>
+  <p class="zeo-help">Tap an order to open it in the editor. Leave the box empty and tap Search to see recent orders.</p>
+  <?php $zeoRows = ZenxEditOrdersManager::searchOrders((string)($_GET['q'] ?? '')); ?>
+  <p class="zeo-help"><?= count($zeoRows) ?> order(s) shown.</p>
+  <?php foreach ($zeoRows as $row): ?>
     <a class="orderrow" href="<?= zeo_url(zen_href_link(FILENAME_ZENX_EDIT_ORDERS, 'oID=' . (int)$row['orders_id'])) ?>">
       <span><strong>#<?= (int)$row['orders_id'] ?></strong> — <?= zeo_e($row['customers_name']) ?>
         <?= !empty($row['customers_company']) ? '(' . zeo_e($row['customers_company']) . ')' : '' ?><br>
         <span class="small"><?= zeo_e($row['customers_email_address']) ?> <?= zeo_e($row['customers_telephone']) ?>
         · <?= zeo_e($row['date_purchased']) ?> · <?= (int)$row['line_count'] ?> line(s)</span></span>
       <span><strong>$<?= number_format((float)$row['order_total'], 2) ?></strong><br>
-        <span class="small"><?= zeo_e($row['status_name'] ?? '') ?></span></span>
+        <?php if (!empty($row['status_name'])): ?><span class="zeo-badge"><?= zeo_e($row['status_name']) ?></span><?php endif; ?></span>
     </a>
   <?php endforeach; ?>
 
@@ -256,11 +296,15 @@ $data = $ordersId > 0 ? ZenxEditOrdersManager::getOrder($ordersId) : null;
     ];
 ?>
   <h2>Order #<?= $ordersId ?> — <?= zeo_e($o['customers_name']) ?>
-    <span class="small">(<?= zeo_e($o['date_purchased']) ?>, was $<?= number_format((float)$o['order_total'], 2) ?>)</span></h2>
+    <span class="small">(<?= zeo_e($o['date_purchased']) ?>, was $<?= number_format((float)$o['order_total'], 2) ?>)</span>
+    <span class="zeo-badge"><?= count($data['lines']) ?> line(s)</span>
+    <?php if (isset($o['balance_due']) && (float)$o['balance_due'] > 0): ?><span class="zeo-badge warn">Balance due $<?= number_format((float)$o['balance_due'], 2) ?></span><?php endif; ?></h2>
+  <p class="zeo-help">Edit the items and totals below, add a reason, then Save edited order. Refunds and store credit are recorded after saving, in the money box at the bottom.</p>
   <div id="zeo-banner" class="banner same">No changes yet.</div>
 
   <div class="card">
     <h3>Items</h3>
+    <p class="zeo-help">Use the big − / + buttons for quantity. Price and tax % can be typed over. Removing a line asks first.</p>
     <div id="zeo-lines"></div>
     <label>Add product — scan barcode or type model / name</label>
     <input id="zeo-add-q" type="search" style="width:100%" placeholder="Start typing to search products">
@@ -278,6 +322,7 @@ $data = $ordersId > 0 ? ZenxEditOrdersManager::getOrder($ordersId) : null;
 
   <div class="card totals">
     <h3>Totals</h3>
+    <p class="zeo-help">Tax works itself out from the lines — only type a tax override if you need a set amount. Fee rows from the original order stay unless you remove them.</p>
     <div><span>Sub-Total</span><strong id="zeo-subtotal">$0.00</strong></div>
     <div><span>Discount $</span><input id="zeo-discount" type="number" step="0.01" min="0" style="width:140px"></div>
     <div><span>Shipping $</span><input id="zeo-shipping" type="number" step="0.01" style="width:140px"></div>
@@ -307,7 +352,7 @@ $data = $ordersId > 0 ? ZenxEditOrdersManager::getOrder($ordersId) : null;
       <input type="hidden" name="payload" id="zeo-payload">
       <button class="big green" type="submit" style="width:100%">Save edited order</button>
     </form>
-    <form method="post" action="<?= zeo_url(zen_href_link(FILENAME_ZENX_EDIT_ORDERS, 'action=email_invoice&oID=' . $ordersId)) ?>" style="margin-top:10px">
+    <form method="post" class="zeo-guard" action="<?= zeo_url(zen_href_link(FILENAME_ZENX_EDIT_ORDERS, 'action=email_invoice&oID=' . $ordersId)) ?>" style="margin-top:10px">
       <input type="hidden" name="securityToken" value="<?= zeo_e($_SESSION['securityToken'] ?? '') ?>">
       <button class="big blue" type="submit">Email updated invoice now</button>
       <a class="big gray" style="text-decoration:none;display:inline-block" target="_blank"
@@ -317,8 +362,8 @@ $data = $ordersId > 0 ? ZenxEditOrdersManager::getOrder($ordersId) : null;
 
   <div class="card">
     <h3>Refund / store credit / payment received</h3>
-    <p class="small">Use after saving an edit that changed the total. Card refunds still run on the terminal/gateway first — record them here.</p>
-    <form method="post" action="<?= zeo_url(zen_href_link(FILENAME_ZENX_EDIT_ORDERS, 'action=money&oID=' . $ordersId)) ?>">
+    <p class="zeo-help">Use after saving an edit that changed the total. Card refunds still run on the terminal/gateway first — record them here.</p>
+    <form method="post" class="zeo-guard" action="<?= zeo_url(zen_href_link(FILENAME_ZENX_EDIT_ORDERS, 'action=money&oID=' . $ordersId)) ?>">
       <input type="hidden" name="securityToken" value="<?= zeo_e($_SESSION['securityToken'] ?? '') ?>">
       <div class="grid">
         <span><label>Amount $</label><input name="amount" type="number" step="0.01" min="0" required style="width:100%"></span>
@@ -335,6 +380,12 @@ $data = $ordersId > 0 ? ZenxEditOrdersManager::getOrder($ordersId) : null;
       </div>
       <p><button class="big blue" type="submit">Record money movement</button></p>
     </form>
+  </div>
+
+  <div class="zeo-sticky">
+    <span><strong>Total <span id="zeo-sticky-total">$0.00</span></strong><br>
+    <span class="zeo-dirty" id="zeo-dirty" hidden>Unsaved changes — tap Save</span></span>
+    <button class="big green" type="submit" form="zeo-save-form">Save edited order</button>
   </div>
 
   <?php if ($data['audit']): ?>
@@ -370,6 +421,7 @@ function calc() {
   $('zeo-subtotal').textContent = money(sub);
   $('zeo-tax').textContent = money(tax);
   $('zeo-total').textContent = money(total);
+  var st = $('zeo-sticky-total'); if (st) st.textContent = money(total);
   const diff = Math.round((total - ZEO.old_total) * 100) / 100;
   const banner = $('zeo-banner');
   if (diff > 0) { banner.className = 'banner due';
@@ -460,7 +512,7 @@ function zeoAddLine(p, attrs) {
     products_price: +p.products_price, tax_rate: +p.tax_rate || 0, onetime_charges: 0,
     virtual: +p.products_virtual || 0, weight: +p.products_weight || 0, attributes: attrs});
   $('zeo-add-q').value = ''; $('zeo-add-results').innerHTML = ''; $('zeo-add-attrs').innerHTML = '';
-  renderLines(); calc();
+  renderLines(); calc(); zeoMarkDirty();
 }
 function zeoPick(i) {
   const p = window._zeoProducts[i];
@@ -493,7 +545,22 @@ $('zeo-custom-add').addEventListener('click', () => {
   renderLines(); calc();
 });
 
+let zeoDirty = false, zeoSubmitting = false;
+function zeoMarkDirty() { zeoDirty = true; var d = $('zeo-dirty'); if (d) d.hidden = false; }
+document.querySelector('.zeo').addEventListener('input', e => { if (e.target.id !== 'zeo-add-q') zeoMarkDirty(); });
+document.querySelector('.zeo').addEventListener('change', zeoMarkDirty);
+document.querySelector('.zeo').addEventListener('click', e => {
+  if (e.target.closest('#zeo-lines button, #zeo-custom-add, #zeo-extras button')) zeoMarkDirty();
+});
+window.addEventListener('beforeunload', e => {
+  if (zeoDirty && !zeoSubmitting) { e.preventDefault(); e.returnValue = ''; }
+});
+document.querySelectorAll('.zeo-guard').forEach(f => f.addEventListener('submit', e => {
+  if (zeoDirty && !confirm('You have unsaved edits on this order. Save the edited order first, or continue anyway?')) e.preventDefault();
+  else zeoSubmitting = true;
+}));
 $('zeo-save-form').addEventListener('submit', e => {
+  zeoSubmitting = true;
   const order = {};
   Object.keys(ORDER_FIELDS).forEach(k => { order[k] = $('zeo-f-' + k).value; });
   order.orders_status = +$('zeo-status').value;

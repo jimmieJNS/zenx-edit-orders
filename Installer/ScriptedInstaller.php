@@ -2,7 +2,7 @@
 use Zencart\PluginSupport\ScriptedInstaller as ScriptedInstallBase;
 
 /**
- * zenX Edit Orders installer (v1.0.0).
+ * zenX Edit Orders installer (v1.0.3).
  * Creates the audit table, Configuration > zenX Edit Orders settings,
  * and the Customers > zenX Edit Orders admin page.
  * Uninstall deregisters the page and removes settings; the audit

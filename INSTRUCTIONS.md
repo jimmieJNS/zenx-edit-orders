@@ -1,6 +1,8 @@
 # zenX Edit Orders — Instructions
 
-1. Go to **Customers → zenX Edit Orders**.
+1. Open the order in **Customers → Orders** and tap **Edit Order** (top of the
+   page, or beside Invoice / Packing Slip at the bottom) — or go to
+   **Customers → zenX Edit Orders** and search for it.
 2. Search the order number, customer name, email or phone, and tap the order.
 3. Change quantities with the big **− / +** buttons, edit a price or tax % in its
    box, or tap **Remove** to drop a line.
@@ -20,3 +22,5 @@
    in one tap. If the customer owes more, record their payment when it arrives.
 9. **Print invoice** and **Email updated invoice now** are always available.
    Every change is listed in the **Edit audit trail** at the bottom.
+
+The Save button also sticks to the bottom of the screen while you scroll, and the page warns you if you try to leave with unsaved changes.

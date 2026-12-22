@@ -147,14 +147,14 @@ class ZenxEditOrdersManager
         if (!self::tableExists($stockTable) || !self::tableExists($attrTable)) return null;
         $valueId = (int)($attributes[0]['products_options_values_id'] ?? 0);
         if ($valueId <= 0) return null;
-        $r = $db->Execute("SELECT s.products_options_stock_id, s.quantity, s.model"
+        $r = $db->Execute("SELECT s.pos_id, s.products_quantity, s.pos_model"
             . " FROM $stockTable s JOIN $attrTable sa"
-            . " ON sa.products_options_stock_id = s.products_options_stock_id"
+            . " ON sa.pos_id = s.pos_id"
             . " WHERE s.products_id = $productsId AND sa.options_values_id = $valueId LIMIT 1");
         if ($r->EOF) return null;
-        return ['stock_id' => (int)$r->fields['products_options_stock_id'],
-                'quantity' => (float)$r->fields['quantity'],
-                'model' => (string)($r->fields['model'] ?? '')];
+        return ['stock_id' => (int)$r->fields['pos_id'],
+                'quantity' => (float)$r->fields['products_quantity'],
+                'model' => (string)($r->fields['pos_model'] ?? '')];
     }
 
     public static function productSearch(string $q, int $limit = 20): array
@@ -477,9 +477,9 @@ class ZenxEditOrdersManager
         $variant = self::variantStock($productsId, $norm);
         if ($variant) {
             $db->Execute("UPDATE " . self::p() . "products_options_stock"
-                . " SET quantity = quantity - $delta WHERE products_options_stock_id = " . $variant['stock_id']);
+                . " SET products_quantity = products_quantity - $delta WHERE pos_id = " . $variant['stock_id']);
             // Resync parent from variant sum, like POS does.
-            $r = $db->Execute("SELECT COALESCE(SUM(quantity),0) AS q FROM " . self::p()
+            $r = $db->Execute("SELECT COALESCE(SUM(products_quantity),0) AS q FROM " . self::p()
                 . "products_options_stock WHERE products_id = $productsId");
             $parentQty = $r->EOF ? 0 : (float)$r->fields['q'];
             $db->Execute("UPDATE " . self::p() . "products SET products_quantity = $parentQty,"
