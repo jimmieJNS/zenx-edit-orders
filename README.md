@@ -52,3 +52,7 @@ The emailed updated invoice starts at its title/badge; the core zen_mail templat
   table with product image / qty / item / model / price / total,
   totals and a balance-due badge — instead of monospace plain text.
   The plain-text email alternative carries the same details.
+
+## v1.0.8 (2026-12-30)
+
+Hardcoded-settings audit: updated-invoice email subject and history/audit rows shown are now settings (blank/default shown in Configuration). Existing values/behavior unchanged.

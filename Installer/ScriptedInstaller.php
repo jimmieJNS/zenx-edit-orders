@@ -121,6 +121,8 @@ class ScriptedInstaller extends ScriptedInstallBase
             'ZENX_EDIT_ORDERS_ADJUST_STOCK' => ['Adjust Stock by Default', 'true', 'Pre-tick "adjust stock" when an order is opened. Quantity changes, added and removed lines move inventory (including POSM variant stock when present).', $bool],
             'ZENX_EDIT_ORDERS_REQUIRE_REASON' => ['Require Edit Reason', 'false', 'Require a reason note on every save (written to the audit trail and order history).', $bool],
             'ZENX_EDIT_ORDERS_EMAIL_ON_SAVE' => ['Email Updated Invoice on Save', 'false', 'Pre-tick "email updated invoice" on the editor. The email can always be sent manually from the order.', $bool],
+            'ZENX_EDIT_ORDERS_EMAIL_SUBJECT' => ['Updated Invoice Email Subject', '', 'Blank = default "Updated invoice for order #{order_id} - {store_name}". Placeholders: {order_id} {store_name}.', null],
+            'ZENX_EDIT_ORDERS_HISTORY_LIMIT' => ['History Rows Shown', '20', 'Order history / audit rows shown in the editor. Default: 20', null],
             'ZENX_EDIT_ORDERS_ALLOW_STORE_CREDIT' => ['Allow Store Credit Issue', 'true', 'Show the issue-store-credit action for money owed back to the customer (requires zenX Store Credit tables).', $bool],
         ];
         $sort = 1;

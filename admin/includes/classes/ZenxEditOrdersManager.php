@@ -44,6 +44,14 @@ class ZenxEditOrdersManager
         return defined($key) ? (string)constant($key) : $default;
     }
 
+    /** Editable wording; blank setting = general default. */
+    public static function wording(string $key, string $default, array $vars = []): string
+    {
+        $v = trim(self::setting($key, ''));
+        if ($v === '') $v = $default;
+        return $vars ? strtr($v, $vars) : $v;
+    }
+
     // ---------- reads ----------
 
     public static function searchOrders(string $q, int $limit = 30): array
@@ -109,7 +117,7 @@ class ZenxEditOrdersManager
 
         $history = [];
         $r = $db->Execute("SELECT * FROM " . self::p() . "orders_status_history WHERE orders_id = " . $ordersId
-            . " ORDER BY orders_status_history_id DESC LIMIT 20");
+            . " ORDER BY orders_status_history_id DESC LIMIT " . max(1, min(200, (int)self::setting('ZENX_EDIT_ORDERS_HISTORY_LIMIT', '20'))));
         while (!$r->EOF) {
             $history[] = $r->fields;
             $r->MoveNext();
@@ -119,7 +127,7 @@ class ZenxEditOrdersManager
         if (self::tableExists(self::auditTable())) {
             $r = $db->Execute("SELECT audit_id, admin_name, action, reason, old_total, new_total, amount, method, reference, date_added"
                 . " FROM " . self::auditTable() . " WHERE orders_id = " . $ordersId
-                . " ORDER BY audit_id DESC LIMIT 20");
+                . " ORDER BY audit_id DESC LIMIT " . max(1, min(200, (int)self::setting('ZENX_EDIT_ORDERS_HISTORY_LIMIT', '20'))));
             while (!$r->EOF) {
                 $audit[] = $r->fields;
                 $r->MoveNext();
@@ -946,7 +954,7 @@ class ZenxEditOrdersManager
         if (!function_exists('zen_mail')) return [false, 'Mail function unavailable.'];
         $store = defined('STORE_NAME') ? STORE_NAME : 'Store';
         $from = defined('STORE_OWNER_EMAIL_ADDRESS') ? STORE_OWNER_EMAIL_ADDRESS : $to;
-        $subject = 'Updated invoice for order #' . $ordersId . ' - ' . $store;
+        $subject = self::wording('ZENX_EDIT_ORDERS_EMAIL_SUBJECT', 'Updated invoice for order #{order_id} - {store_name}', ['{order_id}' => $ordersId, '{store_name}' => $store]);
         $body = self::invoiceText($data);
         $html = self::invoiceHtml($data, false); // core email shell adds header
         zen_mail($o['customers_name'] !== '' ? $o['customers_name'] : $to, $to, $subject, $body,
