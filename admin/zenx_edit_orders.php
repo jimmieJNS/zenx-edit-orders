@@ -1,4 +1,5 @@
 <?php
+if (!defined('IS_ADMIN_FLAG') && !is_file('includes/application_top.php')) { die('Illegal Access'); }
 /**
  * zenX Edit Orders — admin.
  * Tap-first editor: search, big +/- quantities, add by scan/search,
