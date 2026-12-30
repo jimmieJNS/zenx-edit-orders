@@ -24,3 +24,7 @@
    Every change is listed in the **Edit audit trail** at the bottom.
 
 The Save button also sticks to the bottom of the screen while you scroll, and the page warns you if you try to leave with unsaved changes.
+
+## Compatibility and changelog
+
+- **v1.0.4 (2026-12-23):** Zen Cart **2.0.0 through 2.2.3**, PHP 8.0 or later (Zen Cart 2.2.x itself requires PHP 8.2+). Installer compatibility for Zen Cart 2.0.0/2.0.1 (ScriptedInstallHelpers arrived in 2.0.1 and the configuration-group signature changed in 2.1.0). No settings, data or feature changes.

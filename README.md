@@ -1,6 +1,6 @@
-# zenX Edit Orders v1.0.3
+# zenX Edit Orders v1.0.4
 
-Tap-first order editor for Zen Cart 2.2.2 / 2.2.3. Encapsulated plugin, no core edits.
+Tap-first order editor for Zen Cart 2.0.0 through 2.2.3. Encapsulated plugin, no core edits.
 
 ## What it does
 - **Edit button on the order screen** — open any order in Customers → Orders and tap **Edit Order** (top of the page, and again beside Invoice / Packing Slip at the bottom) to jump straight into the editor for that order.
@@ -30,3 +30,7 @@ require edit reason, pre-tick email-on-save, allow store credit.
   reports that clearly and changes nothing.
 - Uninstall removes the menu page and settings; the audit table is retained.
   To purge it manually: `DROP TABLE zenx_edit_orders_audit;`
+
+## Compatibility and changelog
+
+- **v1.0.4 (2026-12-23):** Zen Cart **2.0.0 through 2.2.3**, PHP 8.0 or later (Zen Cart 2.2.x itself requires PHP 8.2+). Installer compatibility for Zen Cart 2.0.0/2.0.1 (ScriptedInstallHelpers arrived in 2.0.1 and the configuration-group signature changed in 2.1.0). No settings, data or feature changes.
