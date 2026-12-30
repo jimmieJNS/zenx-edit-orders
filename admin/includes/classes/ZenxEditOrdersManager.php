@@ -667,6 +667,11 @@ class ZenxEditOrdersManager
         $cache = null;
         if (!defined('DIR_FS_CATALOG')) return $cache;
         $candidates = []; // catalog-relative paths, best first
+        // Core email logo first, so documents use the exact same
+        // logo file as the core email shell.
+        if (defined('EMAIL_LOGO_FILENAME') && trim((string)EMAIL_LOGO_FILENAME) !== '') {
+            $candidates[] = 'email/' . ltrim(trim((string)EMAIL_LOGO_FILENAME), '/');
+        }
         foreach (['ZENX_TPL_LOGO_FILE', 'HEADER_LOGO_IMAGE'] as $const) {
             if (!defined($const)) continue;
             $file = trim((string)constant($const));
@@ -679,9 +684,6 @@ class ZenxEditOrdersManager
                 }
                 $candidates[] = 'images/' . $file;
             }
-        }
-        if (defined('EMAIL_LOGO_FILENAME') && trim((string)EMAIL_LOGO_FILENAME) !== '') {
-            $candidates[] = 'email/' . ltrim(trim((string)EMAIL_LOGO_FILENAME), '/');
         }
         $candidates[] = 'email/header-zenx.jpg';
         $candidates[] = 'email/header.jpg';
@@ -723,7 +725,7 @@ class ZenxEditOrdersManager
      * Left: store name/address/phone. Right: store logo.
      * Then the document title, meta line and optional badge.
      */
-    private static function brandHeaderHtml($title, $meta = '', $badge = '')
+    private static function brandHeaderHtml($title, $meta = '', $badge = '', $withHeader = true)
     {
         $logo = self::brandLogo();
         $phone = self::storePhone();
@@ -737,10 +739,16 @@ class ZenxEditOrdersManager
         $right = $logo !== null
             ? '<img src="' . self::e($logo['url']) . '" alt="' . self::e(self::brandName()) . '" style="max-width:230px;max-height:72px;width:auto;height:auto">'
             : '';
-        return '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;border-bottom:3px solid #173f63;margin:0 0 14px"><tr>'
+        // Sent mail goes through zen_mail(), whose core email
+        // template already renders the store header once; email
+        // callers pass $withHeader=false. Printable page keeps it.
+        $headerHtml = $withHeader
+            ? '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;border-bottom:3px solid #173f63;margin:0 0 14px"><tr>'
             . '<td style="vertical-align:top;padding:0 12px 10px 0">' . $left . '</td>'
             . '<td style="vertical-align:top;text-align:right;padding:0 0 10px">' . $right . '</td>'
             . '</tr></table>'
+            : '';
+        return $headerHtml
             . '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;margin:0 0 12px"><tr>'
             . '<td style="vertical-align:middle"><span style="font-size:24px;font-weight:bold;color:#173f63">' . self::e($title) . '</span>'
             . ($meta !== '' ? '<div style="color:#43586b;font-size:13px;margin-top:2px">' . self::e($meta) . '</div>' : '')
@@ -827,7 +835,7 @@ class ZenxEditOrdersManager
      * name/address/phone left, logo right, navy items table with
      * image/qty/item/model/price/total, totals and balance badge.
      */
-    public static function invoiceHtml(array $data): string
+    public static function invoiceHtml(array $data, bool $withHeader = true): string
     {
         $o = $data['order'];
         $store = defined('STORE_NAME') ? STORE_NAME : 'Store';
@@ -846,7 +854,7 @@ class ZenxEditOrdersManager
         $badge = $balance === null ? '' : self::badgeHtml($balance);
         $date = !empty($o['date_purchased']) ? date('F j, Y', strtotime((string)$o['date_purchased'])) : '';
         $html = self::brandHeaderHtml('Updated Invoice',
-                'Order #' . (int)$o['orders_id'] . ($date !== '' ? ' - ' . $date : ''), $badge)
+                'Order #' . (int)$o['orders_id'] . ($date !== '' ? ' - ' . $date : ''), $badge, $withHeader)
             . '<p style="margin:0 0 12px">Hello ' . self::e($o['customers_name']) . ',<br>'
             . 'Here is your updated invoice from ' . self::e($store) . '.</p>'
             . self::itemsTableHtml($items);
@@ -940,7 +948,7 @@ class ZenxEditOrdersManager
         $from = defined('STORE_OWNER_EMAIL_ADDRESS') ? STORE_OWNER_EMAIL_ADDRESS : $to;
         $subject = 'Updated invoice for order #' . $ordersId . ' - ' . $store;
         $body = self::invoiceText($data);
-        $html = self::invoiceHtml($data);
+        $html = self::invoiceHtml($data, false); // core email shell adds header
         zen_mail($o['customers_name'] !== '' ? $o['customers_name'] : $to, $to, $subject, $body,
             $store, $from, ['EMAIL_MESSAGE_HTML' => $html], 'zenx_edit_orders');
         self::history($ordersId, (int)$o['orders_status'],

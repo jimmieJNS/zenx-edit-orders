@@ -40,6 +40,10 @@ require edit reason, pre-tick email-on-save, allow store credit.
 
 - Direct-access guards: opening a plugin PHP file by its web address now shows "Illegal Access" instead of a server error.
 
+## v1.0.7 (2026-12-30)
+
+The emailed updated invoice starts at its title/badge; the core zen_mail template renders the store identity/logo header once, so it is no longer duplicated (the printable invoice page still shows the header). Logo resolution prefers the core email logo (EMAIL_LOGO_FILENAME), so the invoice and core mail use the same logo file.
+
 ## v1.0.6 (2026-12-30)
 
 - Branded updated invoice: the emailed and printable updated invoice
