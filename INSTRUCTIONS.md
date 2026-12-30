@@ -33,3 +33,12 @@ The Save button also sticks to the bottom of the screen while you scroll, and th
 ## v1.0.5 (2026-12-30)
 
 - Direct-access guards: opening a plugin PHP file by its web address now shows "Illegal Access" instead of a server error.
+
+## v1.0.6 (2026-12-30)
+
+- Branded updated invoice: the emailed and printable updated invoice
+  is now a proper HTML document — store name/address/phone (from your
+  store settings) on the left, store logo on the right, a navy items
+  table with product image / qty / item / model / price / total,
+  totals and a balance-due badge — instead of monospace plain text.
+  The plain-text email alternative carries the same details.

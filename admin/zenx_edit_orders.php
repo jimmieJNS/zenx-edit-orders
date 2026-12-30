@@ -92,40 +92,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Printable updated invoice.
+// Printable updated invoice (same branded document as the email).
 if ($action === 'invoice' && $ordersId > 0) {
     $data = ZenxEditOrdersManager::getOrder($ordersId);
     if (!$data) { echo 'Order not found'; exit; }
-    $o = $data['order'];
     ?>
 <!DOCTYPE html><html><head><meta charset="utf-8"><title>Invoice order #<?= (int)$ordersId ?></title>
-<style>body{font-family:Arial,sans-serif;margin:32px;color:#111}table{width:100%;border-collapse:collapse}
-td,th{padding:8px;border-bottom:1px solid #ddd;text-align:left}.r{text-align:right}
-.btn{padding:12px 22px;font-size:16px;cursor:pointer}@media print{.btn{display:none}}</style></head><body>
-<h1><?= zeo_e(defined('STORE_NAME') ? STORE_NAME : 'Store') ?></h1>
-<h2>Updated invoice — order #<?= (int)$ordersId ?></h2>
-<p><?= zeo_e($o['customers_name']) ?><?= !empty($o['customers_company']) ? ' (' . zeo_e($o['customers_company']) . ')' : '' ?><br>
-<?= zeo_e($o['customers_email_address']) ?> <?= zeo_e($o['customers_telephone']) ?><br>
-Date purchased: <?= zeo_e($o['date_purchased']) ?>
-<?php if (!empty($o['payment_method'])): ?><br>Payment: <?= zeo_e($o['payment_method']) ?><?php endif; ?>
-<?php if (!empty($o['shipping_method'])): ?><br>Shipping: <?= zeo_e($o['shipping_method']) ?><?php endif; ?></p>
-<table><tr><th>Qty</th><th>Item</th><th>Model</th><th class="r">Price</th><th class="r">Total</th></tr>
-<?php foreach ($data['lines'] as $line): ?>
-<tr><td><?= zeo_e(rtrim(rtrim(number_format((float)$line['products_quantity'], 2), '0'), '.')) ?></td>
-<td><?= zeo_e($line['products_name']) ?>
-<?php foreach ($line['attributes'] as $a): ?><br><small><?= zeo_e($a['products_options']) ?>: <?= zeo_e($a['products_options_values']) ?></small><?php endforeach; ?></td>
-<td><?= zeo_e($line['products_model']) ?></td>
-<td class="r">$<?= number_format((float)$line['final_price'], 2) ?></td>
-<td class="r">$<?= number_format((float)$line['final_price'] * (float)$line['products_quantity'], 2) ?></td></tr>
-<?php endforeach; ?>
-<?php foreach ($data['totals'] as $t): ?>
-<tr><td colspan="4" class="r"><strong><?= zeo_e($t['title']) ?></strong></td>
-<td class="r"><?= (float)$t['value'] < 0 ? '-' : '' ?>$<?= number_format(abs((float)$t['value']), 2) ?></td></tr>
-<?php endforeach; ?>
-</table>
-<?php if (isset($o['balance_due']) && (float)$o['balance_due'] > 0): ?>
-<p><strong>Balance due: $<?= number_format((float)$o['balance_due'], 2) ?></strong></p><?php endif; ?>
+<style>body{font-family:Arial,Helvetica,sans-serif;margin:32px;color:#172b3a;font-size:14px;line-height:1.45}
+.holder{max-width:680px;margin:0 auto}
+.btn{padding:12px 22px;font-size:16px;cursor:pointer}@media print{.btn{display:none}body{margin:12px}}</style></head><body>
+<div class="holder">
+<?= ZenxEditOrdersManager::invoiceHtml($data) ?>
 <p><button class="btn" onclick="window.print()">Print invoice</button></p>
+</div>
 </body></html>
     <?php
     exit;
